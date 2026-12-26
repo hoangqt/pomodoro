@@ -1,5 +1,9 @@
 namespace pomodoro
 
+extern service PomodoroDock {
+    fn set_badge(count: u64) = "pomodoro_set_dock_badge"
+}
+
 @derive(Copy, Eq, std.Json)
 pub enum Mode { Focus, ShortBreak, LongBreak }
 
@@ -54,6 +58,7 @@ pub struct State {
     generation: u64 = 0
     end_at_ns: u64 = 0
     storage_failed: bool = false
+    dock_badge: u64 = 0
 }
 
 @derive(Copy, std.Json)
@@ -193,6 +198,11 @@ fn play_chime() -> bool needs { std.sys.Process, std.sys.Fs, std.sys.Env } {
             false
         }
     }
+}
+
+fn update_dock_badge(mut s: State, count: u64) needs { PomodoroDock } {
+    s.dock_badge = count
+    PomodoroDock.set_badge(count)
 }
 
 fn mode_minutes(s: State, mode: Mode) -> u64 {
@@ -394,18 +404,24 @@ fn draw(s: State, mut v: ui.View<Msg>, now_ns: u64) {
     }
 }
 
-fn update(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.Process, std.sys.Clock, std.sys.Fs, std.sys.Env } {
+fn update(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.Process, std.sys.Clock, std.sys.Fs, std.sys.Env, PomodoroDock } {
     let needs_save = match msg {
         .StartPause | .Restart | .Skip | .PickMode(_) | .ResetCount | .SaveSettings => true
         .Tick(_) | .Boot | .Adjust(_, _) | .AdjustInterval(_) | .ToggleSettings | .ToggleAutoBreaks | .ToggleAutoFocus | .ToggleSound | .CancelSettings | .ResetDefaults | .ConfirmMode | .CancelMode | .CancelResetCount => false
         .ConfirmResetCount => true
     }
+    let clear_badge = match msg {
+        .Boot | .Tick(_) => false
+        _ => true
+    }
+    if clear_badge && s.dock_badge > 0 { update_dock_badge(mut s, 0) }
     match move msg {
         .Boot => {
             // Defer settings IO until the runner has opened and presented its
             // initial window. Reading and decoding the settings file here used
             // to block the first frame on filesystem access.
             s = load_state()
+            update_dock_badge(mut s, 0)
             if s.running { cmds.after(std.time.millis(250), .Tick(s.generation)) }
         }
         .StartPause => {
@@ -435,6 +451,7 @@ fn update(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.P
                 } else {
                     s.remaining = 0
                     if s.sound_enabled { s.sound_failed = !play_chime() }
+                    update_dock_badge(mut s, s.dock_badge + 1)
                     finish(mut s, mut cmds, true)
                     needs_save = true
                 }
@@ -526,7 +543,7 @@ fn shell(s: State, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
 }
 
 pub fn main() -> u8 {
-    provide { ui.WindowHost, std.sys.Host } {
+    provide { ui.WindowHost, std.sys.Host, PomodoroDock } {
         let runner = ui.app.Runner.open<ui.app.Main, Msg>()
         defer runner.close()
         // Start with defaults so the native window can be created before any

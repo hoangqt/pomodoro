@@ -4,4 +4,10 @@ Package {
     toolchain: "0.0.22"
     entry: "pomodoro.main"
     deps: [Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }, Dep { name: "ui.app", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }]
+    ffi: .Some { value: Ffi {
+        symbols: ["pomodoro_set_dock_badge"]
+        macos: Link { c_sources: ["macos/dock_badge.m"], c_flags: ["-fobjc-arc"], frameworks: ["AppKit"] }
+        linux: Link { c_sources: ["macos/dock_badge_stub.c"] }
+        windows: Link { c_sources: ["macos/dock_badge_stub.c"] }
+    } }
 }
