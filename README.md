@@ -42,4 +42,4 @@ The release workflow targets Apple Silicon macOS 15 or newer. Artifacts are ad-h
 
 ## Features
 
-Focus, short break, and long break sessions; session skipping and restarting; adjustable durations; optional automatic session starts; a completion chime; the Spacebar shortcut; and progress/title updates. An active timer resumes from its saved deadline after reopening. Sessions that expired while the app was closed advance without sound or automatic restart.
+Focus, short break, and long break sessions; session skipping and restarting; adjustable durations; optional automatic session starts; a completion chime; a Dock badge count for completed timers; the Spacebar shortcut; and progress/title updates. An active timer resumes from its saved deadline after reopening. Sessions that expired while the app was closed advance without sound, a Dock badge, or automatic restart.
