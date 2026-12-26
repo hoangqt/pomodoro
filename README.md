@@ -18,7 +18,7 @@ Run from the project root so the bundled chime at `assets/chime.wav` is availabl
 Build a native executable with:
 
 ```sh
-blood build -o build/pomodoro
+blood build -o build/Pomodoro
 ```
 
 ## macOS app bundle

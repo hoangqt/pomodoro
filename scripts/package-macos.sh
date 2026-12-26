@@ -14,7 +14,7 @@ ICONSET="$ROOT/dist/Pomodoro.iconset"
 
 rm -rf "$APP" "$ICONSET"
 mkdir -p "$CONTENTS/MacOS" "$RESOURCES/assets" "$ICONSET"
-cp "$ROOT/build/pomodoro" "$CONTENTS/MacOS/pomodoro-bin"
+cp "$ROOT/build/Pomodoro" "$CONTENTS/MacOS/Pomodoro-bin"
 cp "$ROOT/assets/chime.wav" "$RESOURCES/assets/chime.wav"
 swift "$ROOT/scripts/make-icon.swift" "$ROOT/assets/pomodoro.svg" "$ICONSET"
 iconutil -c icns "$ICONSET" -o "$RESOURCES/Pomodoro.icns"
@@ -27,9 +27,9 @@ HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 RESOURCES="$HERE/../Resources"
 export POMODORO_CHIME_PATH="$RESOURCES/assets/chime.wav"
 cd "$RESOURCES"
-exec "$HERE/pomodoro-bin" "$@"
+exec "$HERE/Pomodoro-bin" "$@"
 LAUNCHER
-chmod 755 "$CONTENTS/MacOS/Pomodoro" "$CONTENTS/MacOS/pomodoro-bin"
+chmod 755 "$CONTENTS/MacOS/Pomodoro" "$CONTENTS/MacOS/Pomodoro-bin"
 
 cat > "$CONTENTS/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -41,6 +41,7 @@ cat > "$CONTENTS/Info.plist" <<PLIST
     <key>CFBundleIconFile</key><string>Pomodoro.icns</string>
     <key>CFBundleIdentifier</key><string>dev.hoangqt.pomodoro</string>
     <key>CFBundleName</key><string>Pomodoro</string>
+    <key>CFBundleDisplayName</key><string>Pomodoro</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleVersion</key><string>$VERSION</string>

@@ -402,6 +402,10 @@ fn update(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.P
     }
     match move msg {
         .Boot => {
+            // Defer settings IO until the runner has opened and presented its
+            // initial window. Reading and decoding the settings file here used
+            // to block the first frame on filesystem access.
+            s = load_state()
             if s.running { cmds.after(std.time.millis(250), .Tick(s.generation)) }
         }
         .StartPause => {
@@ -517,19 +521,17 @@ fn update(mut s: State, move msg: Msg, mut cmds: ui.Cmds<Msg>) needs { std.sys.P
     if needs_save { s.storage_failed = !save_state(s) }
 }
 
-fn window_title(s: State) -> str {
-    "${clock_text(s.remaining)} · ${mode_name(s.mode)}"
-}
-
 fn shell(s: State, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
-    sh.window(ui.app.MAIN, window_title(s), 520.0, 620.0)
+    sh.window(ui.app.MAIN, "Pomodoro", 520.0, 620.0)
 }
 
 pub fn main() -> u8 {
     provide { ui.WindowHost, std.sys.Host } {
         let runner = ui.app.Runner.open<ui.app.Main, Msg>()
         defer runner.close()
-        let state = load_state()
+        // Start with defaults so the native window can be created before any
+        // settings file IO happens. Boot restores persisted state afterward.
+        let state = State {}
         let booted = false
         while (runner.next(mut state, shell, |_id, s, mut v| draw(s, mut v, std.time.wall_ns().to_u64()), |mut s, move msg, mut cmds| {
             update(mut s, move msg, mut cmds)
